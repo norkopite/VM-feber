@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VM-feber | Vår Offisielle Nettside</title>
+    <!-- Laster inn Tailwind CSS for rask og responsiv styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Laster inn Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Setter standardfont til Inter og en mørk bakgrunn som matcher fargetemaet */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d47a1; /* Dypblå (Norsk tema) */
+            color: #ffffff; /* Hvit tekst som standard */
+            /* Bakgrunnsbilde for hele siden (Erling Haaland-lignende bilde) */
+            background-image: url('https://placehold.co/1200x800/0d47a1/FFFFFF?text=VM-FEBER+2026');
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed; 
+            position: relative; 
+        }
+        
+        /* Overlay for å mørkne bakgrunnen og øke lesbarheten */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6); /* Mørk, semi-transparent farge */
+            z-index: -1; 
+        }
+
+        /* Definerer et rød-hvitt-blått fargepalett for enhetlighet */
+        .color-red { color: #f44336; } 
+        .color-white { color: #ffffff; }
+        .color-blue { color: #2196f3; }
+        
+        main { min-height: calc(100vh - 120px); }
+        .vote-button:hover { opacity: 0.9; }
+        
+        /* Egendefinert klasse for å gi en jevnere animasjon for mobilmenyen */
+        .mobile-menu-transition {
+            transition: all 0.3s ease-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .mobile-menu-transition.open {
+            max-height: 500px; 
+        }
+
+        /* Stil for fremdriftslinjen */
+        .progress-bar-container {
+            height: 8px;
+            background-color: #e5e7eb; 
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        /* Resultattavle-stil for NEDTELLINGSPANELET */
+        #countdown-timer .segment {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #countdown-timer .digit-box {
+            background-color: #ffffff; 
+            color: #b71c1c; /* MØRK RØD TEKST */
+            font-size: 1.5rem; /* Standard for mobil */
+            font-weight: 900; 
+            line-height: 1.2;
+            padding: 0.25rem 0.5rem; 
+            border-radius: 0.375rem;
+            min-width: 3.5rem; 
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            /* Bruk mono-font for å sikre at sifrene er like brede (som en digital skjerm) */
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        /* Responsiv oppdatering for større skjermer */
+        @media (min-width: 640px) {
+            #countdown-timer .digit-box {
+                font-size: 2.5rem; /* Større på desktop */
+                padding: 0.375rem 0.75rem;
+                min-width: 4.5rem; 
+            }
+        }
+        #countdown-timer .label {
+            color: #fca5a5; /* LYS RØD/ROSA FOR TEKSTEN */
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Styling for avstemningsvalg (Generell) */
+        .poll-option-label {
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            position: relative;
+            color: #1f2937; /* Mørk tekst for bedre kontrast på hvit bakgrunn */
+        }
+        .poll-option-label:hover {
+            background-color: #f3f4f6; /* Lighter hover for valg */
+        }
+        /* Styling for den tilpassede radioknappen */
+        .custom-radio {
+            position: relative;
+            display: inline-flex;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            border: 2px solid #9ca3af;
+            transition: border-color 0.2s;
+            flex-shrink: 0;
+        }
+        .custom-radio-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 0.6rem;
+            height: 0.6rem;
+            border-radius: 50%;
+            background-color: #dc2626; /* Rød fyllfarge (Default) */
+            transition: transform 0.2s;
+        }
+        /* Viser den indre sirkelen når input er sjekket */
+        .poll-option-input:checked ~ .poll-option-label .custom-radio-inner {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* --- Spesifikke stiler for hver avstemning --- */
+        
+        /* Tilpasning for RØD (Player Poll) */
+        #player-poll-container .poll-option-input:checked + .poll-option-label {
+            border-color: #f87171; /* Rød border ved valg */
+            background-color: #fef2f2; /* Lys rød bakgrunn ved valg */
+        }
+        #player-poll-container .poll-option-input:checked ~ .poll-option-label .custom-radio-inner {
+            background-color: #dc2626; /* Rød fyllfarge */
+        }
+
+        /* Tilpasning for BLÅ (Moments Poll) */
+        #moments-poll-container .poll-option-input:checked + .poll-option-label {
+              border-color: #3b82f6; /* Blå border ved valg */
+              background-color: #eff6ff; /* Lys blå bakgrunn ved valg */
+        }
+        #moments-poll-container .poll-option-input:checked ~ .poll-option-label .custom-radio-inner {
+            background-color: #3b82f6; /* Blå fyllfarge */
+        }
+
+        /* Tilpasning for GUL (Songs Poll) */
+        #songs-poll-container .poll-option-input:checked + .poll-option-label {
+              border-color: #facc15; /* Gul border ved valg (yellow-400) */
+              background-color: #fffbeb; /* Lys gul bakgrunn ved valg (yellow-50) */
+        }
+        #songs-poll-container .poll-option-input:checked ~ .poll-option-label .custom-radio-inner {
+            background-color: #facc15; /* Gul fyllfarge */
+        }
+
+        /* TTS/Speaker button style */
+        .tts-button {
+            color: #3b82f6;
+            margin-left: 0.5rem;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.1s;
+        }
+        .tts-button:hover {
+            color: #1d4ed8;
+            transform: scale(1.1);
+        }
+
+        /* Resultatvisning animasjon */
+        .result-bar-wrapper {
+            opacity: 0; 
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.5s, max-height 0.5s;
+        }
+        .result-bar-wrapper.show-results {
+            opacity: 1;
+            max-height: 1000px; 
+        }
+        
+        /* Justering av flaggkorsproporsjoner for å se mer korrekt ut */
+        .flag-cross-white-h { height: 6px; }
+        .flag-cross-white-v { width: 6px; }
+        .flag-cross-blue-h { height: 3px; }
+        .flag-cross-blue-v { width: 3px; }
+
+        /* NYHETSSTRIPEN STILER */
+        .marquee-container {
+            width: 100%;
+            overflow: hidden; 
+            white-space: nowrap; 
+            box-sizing: border-box;
+            line-height: 1.5;
+        }
+        .marquee-content {
+            display: inline-block;
+            padding-left: 100%; 
+            animation: marquee 60s linear infinite; 
+        }
+        @keyframes marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); } 
+        }
+        .marquee-content span {
+            cursor: pointer; /* Gjør span-elementer klikkbare */
+            padding: 0 8px; /* For å matche den eksisterende px-8 klassen */
+        }
+        .marquee-container:hover .marquee-content {
+            animation-play-state: paused;
+        }
+        
+        /* STIL FOR EMBLEM-EMOJIS */
+        .host-emblem {
+            font-size: 4rem; 
+            line-height: 1;
+            padding: 0 1rem; 
+            transition: transform 0.3s;
+        }
+        .host-emblem:hover {
+            transform: scale(1.15) rotate(5deg);
+        }
+        
+        /* Juster nedtellingstimeren for å sentrere bedre når symbolene er store */
+        @media (min-width: 640px) {
+            #countdown-timer {
+                flex-shrink: 0;
+            }
+        }
+        
+        /* --- FYRVERKERI STYLER --- */
+        @keyframes firework-burst {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .firework-container {
+            position: absolute;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 50; 
+        }
+
+        .firework-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            opacity: 0;
+            animation: firework-burst 0.5s ease-out;
+        }
+
+        /* Nyhetskort styling for KI generert innhold */
+        .ai-news-card {
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+        .ai-news-card:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .bg-spotify-green { background-color: #1DB954; }
+        .hover\:bg-spotify-green-dark:hover { background-color: #168a3f; }
+        /* Styling for artikkeldetaljer */
+        .article-content h2, .article-content h3 {
+            font-weight: 900;
+        }
+        .article-content ul {
+            margin-left: 1.5rem;
+            list-style-type: disc;
+        }
+
+        /* --- VIDEO MODAL STYLER --- */
+        #video-modal {
+            background-color: rgba(0, 0, 0, 0.9);
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #video-modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsiv container for iframe/video */
+        .video-container {
+            position: relative;
+            width: 90vw;
+            max-width: 800px; /* Maks bredde for desktop */
+            height: 70vh; /* Maks høyde for å fungere godt på mobil */
+            max-height: 600px;
+            /* Sikrer at modalkonvolutten er sentrert */
+            transform: scale(0.9);
+            transition: transform 0.3s ease-in-out;
+        }
+        #video-modal.open .video-container {
+            transform: scale(1);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Container for fyrverkeri-effekten (legges til i body) -->
+    <div id="firework-overlay" class="firework-container fixed inset-0"></div>
+
+    <!-- Video Modal (Hidden by default) -->
+    <div id="video-modal" class="fixed inset-0 z-50 flex items-center justify-center" onclick="closeVideoModal()">
+        <div class="video-container" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeVideoModal()" class="absolute -top-10 right-0 text-white text-4xl font-bold hover:text-red-500 transition duration-200" aria-label="Lukk video">
+                &times;
+            </button>
+            <h5 class="text-white text-xl font-bold mb-2 text-center">Video: La festen begynne!</h5>
+
+            <!-- Iframe for Gemini/YouTube Content -->
+            <!-- Note: Using the direct Gemini link since it's a shared content page -->
+            <iframe id="video-iframe" src="" allow="autoplay; fullscreen" class="w-full h-full shadow-2xl border-4 border-red-600" frameborder="0"></iframe>
+
+            <p class="text-xs text-white/70 mt-2 text-center">Klikk hvor som helst utenfor videoen for å lukke.</p>
+        </div>
+    </div>
+
+    <!-- Nedtellingsoverskrift Seksjon (Helt øverst) -->
+    <section id="countdown" class="bg-red-800 py-2 text-center text-white shadow-2xl border-b-4 border-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-sm sm:text-lg font-extrabold tracking-wide uppercase text-white mb-2">
+                Antall dager igjen til VM:
+            </p>
+            <!-- NY FLEX STRUKTUR FOR TIMEREN -->
+            <div class="flex justify-center items-center pb-2">
+                
+                <!-- Frihetsgudinnen (USA) - Venstre -->
+                <span class="host-emblem hidden sm:block" role="img" aria-label="Frihetsgudinnen emoji">&#x1F5FD;</span>
+                
+                <div id="countdown-timer" class="flex justify-center items-end">
+                    Laster...
+                </div>
+                
+                <!-- Taco (Mexico/Canada) - Høyre -->
+                <span class="host-emblem hidden sm:block" role="img" aria-label="Taco emoji">&#x1F32E;</span>
+                
+            </div>
+            
+        </div>
+    </section>
+    
+    <!-- Toppnavigasjonsfelt (Header) -->
+    <header class="bg-red-600 shadow-lg sticky top-0 z-20"> 
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- VM-feber med det sirkulære norske flagget -->
+            <h1 class="text-3xl font-extrabold tracking-tight text-white flex items-center space-x-2">
+                <span>VM-feber</span>
+                <!-- Norsk Flagg (Sirkulær Variant bygget med div/CSS) -->
+                <div role="img" aria-label="Sirkulært Norsk Flagg Ikon" class="w-8 h-8 inline-block relative rounded-full overflow-hidden border-2 border-white shadow-xl transform transition duration-300 hover:scale-110 hover:rotate-12">
+                    <!-- Rød Bakgrunn -->
+                    <div class="w-full h-full bg-red-600"></div>
+                    <!-- Hvitt Kors (Tykkt) -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-full flag-cross-white-h bg-white absolute"></div>
+                        <div class="flag-cross-white-v h-full bg-white absolute"></div>
+                    </div>
+                    <!-- Blått Kors (Tyndt) -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-full flag-cross-blue-h bg-blue-800 absolute"></div>
+                        <div class="flag-cross-blue-v h-full bg-blue-800 absolute"></div>
+                    </div>
+                </div>
+                <!-- Vertikal Hvit Strek -->
+                <div class="h-8 w-px bg-white mx-3 opacity-50 hidden sm:block"></div>
+            </h1>
+            
+            <nav class="hidden md:flex space-x-2 text-lg font-medium" aria-label="Hovednavigasjon">
+                <a href="#hjem" class="text-white hover:text-blue-200 transition duration-300 rounded-lg p-2">Hjem</a>
+                <a href="#nyheter" class="text-white hover:text-blue-200 transition duration-300 rounded-lg p-2">Nyheter</a>
+                <a href="#spotify-link" class="text-white hover:text-blue-200 transition duration-300 rounded-lg p-2">VM-låter</a>
+                <a href="#bidrag" class="text-white hover:text-blue-200 transition duration-300 rounded-lg p-2">Folkets bidrag</a> 
+                <a href="#avstemninger" class="text-white hover:text-blue-200 transition duration-300 rounded-lg p-2">Avstemninger</a>
+                <a href="#kontakt" class="text-white hover:text-blue-200 transition duration-300 rounded-lg p-2">Kontakt</a>
+            </nav>
+            
+            <!-- Mobilmeny-knapp (kun synlig på små skjermer) -->
+            <button id="menu-button" onclick="mobileMenuToggle()" class="md:hidden text-white focus:outline-none p-2 rounded-md hover:bg-red-700" aria-controls="mobile-menu" aria-expanded="false">
+                <!-- Ikonene bytter synlighet via JS -->
+                <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Mobilmeny-innhold -->
+        <div id="mobile-menu" class="md:hidden bg-red-700 w-full mobile-menu-transition">
+            <nav class="flex flex-col space-y-2 px-4 py-3" aria-label="Mobilmenyen">
+                <a href="#hjem" onclick="closeMenuOnNav()" class="text-white hover:bg-red-600 rounded-lg p-2 transition duration-300 text-base font-medium">Hjem</a>
+                <a href="#nyheter" onclick="closeMenuOnNav()" class="text-white hover:bg-red-600 rounded-lg p-2 transition duration-300 text-base font-medium">Nyheter</a>
+                <a href="#spotify-link" onclick="closeMenuOnNav()" class="text-white hover:bg-red-600 rounded-lg p-2 transition duration-300 text-base font-medium">VM-låter</a>
+                <a href="#bidrag" onclick="closeMenuOnNav()" class="text-white hover:bg-red-600 rounded-lg p-2 transition duration-300 text-base font-medium">Folkets bidrag</a> 
+                <a href="#avstemninger" onclick="closeMenuOnNav()" class="text-white hover:bg-red-600 rounded-lg p-2 transition duration-300 text-base font-medium">Avstemninger</a>
+                <a href="#kontakt" onclick="closeMenuOnNav()" class="text-white hover:bg-red-600 rounded-lg p-2 transition duration-300 text-base font-medium">Kontakt</a>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- ANNONSE: Toppbanner -->
+    <section id="toppannonse" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 mb-2" role="region" aria-label="Toppannonse">
+        <div class="bg-white border-4 border-red-600 rounded-xl p-3 text-center shadow-2xl transition duration-300 hover:scale-[1.01]">
+            <p class="text-xs font-bold text-gray-700 mb-1">ANNONSE | Støtt Norsk Sport</p>
+            <p class="text-xl font-extrabold text-blue-800">KJØP BILLETTER TIL VM HER!</p>
+            <a href="#" class="text-sm font-semibold text-red-600 underline hover:text-red-800">Klikk her for å se tilbud.</a>
+        </div>
+    </section>
+
+    <!-- NYHETSSTRIPE/MARQUEE -->
+    <section id="news-ticker" class="bg-yellow-400 text-gray-900 font-semibold py-1 shadow-md mb-8">
+        <div id="marquee-container" class="marquee-container">
+            <div id="marquee-content" class="marquee-content text-sm sm:text-base">
+                <span class="px-8 whitespace-nowrap" data-title="Slik sikrer du deg VM-billett!" data-summary="En detaljert guide til kjøp av de ettertraktede billettene for VM-finaler og gruppespill. Vær rask!" data-source="VM-feber Redaksjonen">🎟️ Slik sikrer du deg VM-billett!</span>
+                <span class="px-8 whitespace-nowrap" data-title="Dette er VM-byene for neste års turnering" data-summary="En oversikt over alle vertsbyene i USA, Mexico og Canada, og hvilke kamper som spilles hvor." data-source="VM-feber Redaksjonen">📍 Dette er VM-byene for neste års turnering.</span> 
+                <span class="px-8 whitespace-nowrap" data-title="Her er VM-trekningen" data-summary="Alt du trenger å vite om trekningen: lagene, seeding, og de tøffeste gruppene. Se hvem som møter hvem!" data-source="VM-feber Redaksjonen">🏆 Her er VM-trekningen: Se alle gruppene!</span>
+                <!-- Gjenta for jevn rulling -->
+                <span class="px-8 whitespace-nowrap" data-title="Slik sikrer du deg VM-billett!" data-summary="En detaljert guide til kjøp av de ettertraktede billettene for VM-finaler og gruppespill. Vær rask!" data-source="VM-feber Redaksjonen">🎟️ Slik sikrer du deg VM-billett!</span>
+                <span class="px-8 whitespace-nowrap" data-title="Dette er VM-byene for neste års turnering" data-summary="En oversikt over alle vertsbyene i USA, Mexico og Canada, og hvilke kamper som spilles hvor." data-source="VM-feber Redaksjonen">📍 Dette er VM-byene for neste års turnering.</span> 
+                <span class="px-8 whitespace-nowrap" data-title="Her er VM-trekningen" data-summary="Alt du trenger å vite om trekningen: lagene, seeding, og de tøffeste gruppene. Se hvem som møter hvem!" data-source="VM-feber Redaksjonen">🏆 Her er VM-trekningen: Se alle gruppene!</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hovedinnhold Seksjon -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- Hovedseksjon/Hero -->
+        <section id="hjem" class="bg-blue-800 rounded-2xl shadow-2xl p-8 md:p-16 mb-12 text-center bg-opacity-90 -mt-20">
+            
+            <!-- TILBAKESTILT: Ren hvit tekst -->
+            <h2 class="text-4xl sm:text-5xl lg:text-7xl font-black mb-2 tracking-tighter text-white">
+                Velkommen til VM-feber!
+            </h2>
+            
+            <p class="text-xl sm:text-2xl font-light text-white mb-8">
+                Alle de beste ressursene mens vi venter på VM
+            </p>
+            <!-- Interaktiv knapp - Omdirigert til Video Modal -->
+            <a href="#" onclick="handleButtonClick(event)" class="inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-xl transition duration-300 transform hover:scale-105">
+                La festen begynne!
+            </a>
+        </section>
+
+        <!-- NY SEKSJON: Spotify Spilleliste Lenke (NÅ MED EMBED) -->
+        <section id="spotify-link" class="max-w-4xl mx-auto py-6 my-12" role="region" aria-label="VM-låter på Spotify">
+            <div class="bg-blue-800 border-4 border-white rounded-xl p-6 text-center shadow-2xl transition duration-300 hover:shadow-red-500/50 hover:scale-[1.01]">
+                
+                <!-- Spotify tittel og ikon -->
+                <div class="flex items-center justify-center space-x-3 mb-4">
+                    <!-- Spotify Icon (Inline SVG for clean rendering) -->
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="#1DB954" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M12 0C5.373 0 0 5.373 0 12c0 6.627 5.373 12 12 12s12-5.373 12-12c0-6.627-5.373-12-12-12zm6.65 17.5c-.218.358-.696.47-1.054.252-2.73-1.66-6.136-2.028-10.165-1.16-.39.082-.77-.144-.852-.534-.082-.39.144-.77.534-.852 4.417-.923 8.232-.507 11.233 1.353.358.218.47.696.252 1.054zm1.7-4.22c-.287.472-.897.625-1.368.338-3.08-1.89-7.794-2.42-13.064-1.127-.51.128-1.015-.175-1.143-.685-.128-.51.175-1.015.685-1.143 5.76-1.17 11.05-.626 14.53 1.543.47.287.625.897.338 1.368zm.01-4.23c-4.47-2.67-11.85-2.99-15.698-1.745-.615.203-1.237-.15-1.44-.766-.202-.614.15-1.237.765-1.44 4.318-1.42 12.433-1.08 17.073 1.765.59.348.777 1.08.43 1.67z"/>
+                    </svg>
+                    <h4 class="text-3xl font-black text-white">De beste låtene for ultimat VM-stemning</h4>
+                </div>
+                <!-- Spotify Embed -->
+                <iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/3qSGOvEwCubLb9Z0zHHyDh?utm_source=generator" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+        </section>
+        
+        <!-- NY SEKSJON: Folkets bidrag Placeholder -->
+        <section id="bidrag" class="max-w-4xl mx-auto py-6 my-12" role="region" aria-label="Brukerbidragsseksjon">
+            <div class="bg-blue-800 border-4 border-white rounded-xl p-6 text-center shadow-2xl transition duration-300 bg-opacity-90">
+                <h4 class="text-3xl font-black color-red mb-3">FOLKETS BIDRAG</h4> 
+                <p class="text-base text-white opacity-90 mb-4">De beste bidragene som sendes inn vil, etter gjennomgang, bli lagt til Spotify-lista og på andre måter profileres på siden med kreditering av bidragsyter.</p>
+                
+                <p class="text-base font-semibold text-white mb-2">
+                    Send dine beste låter, videoer, bilder og historier <a href="mailto:KontaktVMfeber@gmail.com" class="underline hover:text-yellow-400 font-extrabold transition duration-200">HER</a>
+                </p>
+            </div>
+        </section>
+
+        <!-- Avstemninger Seksjon (REARRANGET) -->
+        <section id="avstemninger" class="mb-12 bg-blue-900 p-8 rounded-xl shadow-inner bg-opacity-90" aria-labelledby="avstemninger-tittel">
+            <h3 id="avstemninger-tittel" class="text-3xl font-bold mb-6 text-center color-white">Avstemninger</h3>
+            
+            <!-- AVSTEMNING 1: HVEM ER TIDENES LANDSLAGSSPILLER? (FULL BREDDE) -->
+            <div id="player-poll-container" class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border-t-4 border-red-600 mb-8 transition duration-300 hover:shadow-2xl w-full" role="group" aria-labelledby="spiller-avstemning-tittel">
+                <h4 id="spiller-avstemning-tittel" class="text-2xl font-black mb-4 text-center">HVEM ER TIDENES LANDSLAGSSPILLER?</h4>
+                <p class="text-gray-600 mb-4 text-center">Stem på din favoritt!</p>
+                
+                <!-- Loader/Feilmelding -->
+                <div id="player-poll-container-loader" class="text-center text-red-600 font-semibold my-8">
+                    Laster avstemning...
+                </div>
+                
+                <!-- Viser brukerens ID (Viktig for feilsøking og multi-user) -->
+                <p id="user-id-display" class="text-xs text-center text-gray-400 mb-2 mt-[-10px] hidden">
+                    <!-- Vises via JS etter autentisering -->
+                </p>
+
+
+                <!-- Avstemningsskjema (Skjules/erstattes av resultater etter stemme) -->
+                <form id="player-poll-form" class="space-y-4 hidden">
+                    <div id="player-poll-options" role="radiogroup" aria-label="Velg spiller">
+                        <!-- Innhold fra JavaScript -->
+                    </div>
+                    
+                    <button type="submit" id="player-vote-button" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50" disabled>
+                        Send inn stemme
+                    </button>
+                </form>
+
+                <!-- Resultatvisning (Viser seg etter stemme eller lasting) -->
+                <div id="player-poll-results" class="space-y-4 result-bar-wrapper">
+                    <!-- Resultatene injiseres her av JavaScript -->
+                </div>
+                
+                <p id="player-total-votes" class="text-xs text-center text-gray-500 mt-4">
+                    <!-- Total stemmetelling injiseres her -->
+                </p>
+            </div>
+
+
+            <!-- AVSTEMNING 2 & 3: GRID MED SANG OG ØYEBLIKK -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- GRID ITEM 1 (VENSTRE): HVA ER TIDENES BESTE LANDSLAGSLÅT? -->
+                <div id="songs-poll-container" class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border-t-4 border-yellow-500 transition duration-300 hover:shadow-2xl" role="group" aria-labelledby="sang-avstemning-tittel">
+                    <h4 id="sang-avstemning-tittel" class="text-2xl font-black mb-4 text-center">HVA ER TIDENES BESTE LANDSLAGSLÅT?</h4>
+                    <p class="text-gray-600 mb-4 text-center">Stem på din favoritt!</p>
+                    
+                    <!-- Loader/Feilmelding -->
+                    <div id="songs-poll-container-loader" class="text-center text-yellow-500 font-semibold my-8">
+                        Laster avstemning...
+                    </div>
+                    
+                    <!-- Avstemningsskjema -->
+                    <form id="songs-poll-form" class="space-y-4 hidden">
+                        <div id="songs-poll-options" role="radiogroup" aria-label="Velg sang">
+                        </div>
+                        
+                        <button type="submit" id="songs-vote-button" class="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50" disabled>
+                            Send inn stemme
+                        </button>
+                    </form>
+
+                    <!-- Resultatvisning -->
+                    <div id="songs-poll-results" class="space-y-4 result-bar-wrapper">
+                    </div>
+                    
+                    <p id="songs-total-votes" class="text-xs text-center text-gray-500 mt-4">
+                    </p>
+
+                    <!-- KI-drevet analyse av den vinnende sangen -->
+                    <div class="mt-8 pt-6 border-t border-yellow-200">
+                        <h5 class="text-xl font-bold mb-3 text-center text-yellow-600">KIs dom over vinnerlåta</h5>
+                        <div id="song-analysis-output" class="p-4 bg-gray-100 rounded-lg shadow-inner text-gray-700 text-sm italic min-h-[4rem] flex items-center justify-center text-center">
+                            Klikk knappen nedenfor for å få en fartsfylt analyse av sangen som leder avstemningen!
+                        </div>
+                        <button id="analyze-song-button" onclick="handleAnalyzeClick()" class="w-full mt-4 bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50">
+                            Få KIs dom ✨
+                        </button>
+                        <!-- TTS Playback Element -->
+                        <audio id="tts-audio" class="hidden"></audio>
+                    </div>
+                </div>
+
+                <!-- GRID ITEM 2 (HØYRE): Favoritt VM-øyeblikk (Moments Poll) -->
+                <div id="moments-poll-container" class="bg-white text-gray-900 p-6 rounded-xl shadow-lg border-t-4 border-blue-600 transition duration-300 hover:shadow-2xl" role="group" aria-labelledby="øyeblikk-avstemning-tittel">
+                    <h4 id="øyeblikk-avstemning-tittel" class="text-2xl font-black mb-4 text-center">HVA ER TIDENES LANDSLAGSØYEBLIKK?</h4>
+                    <p class="text-gray-600 mb-4 text-center">Stem på din favoritt!</p>
+                    
+                    <!-- Loader/Feilmelding -->
+                    <div id="moments-poll-container-loader" class="text-center text-blue-600 font-semibold my-8">
+                        Laster avstemning...
+                    </div>
+
+                    <!-- Avstemningsskjema -->
+                    <form id="moments-poll-form" class="space-y-4 hidden">
+                        <div id="moments-poll-options" role="radiogroup" aria-label="Velg øyeblikk">
+                        </div>
+                        
+                        <button type="submit" id="moments-vote-button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-300 disabled:opacity-50" disabled>
+                            Send inn stemme
+                        </button>
+                    </form>
+
+                    <!-- Resultatvisning -->
+                    <div id="moments-poll-results" class="space-y-4 result-bar-wrapper">
+                    </div>
+                    
+                    <p id="moments-total-votes" class="text-xs text-center text-gray-500 mt-4">
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ANNONSE: Innholdskort -->
+        <section id="midtanonnse" class="max-w-4xl mx-auto py-6 my-12" role="region" aria-label="Midtsideannonse">
+            <div class="bg-blue-800 border-4 border-white rounded-xl p-6 text-center shadow-2xl transition duration-300 hover:shadow-red-500/50 hover:scale-[1.01]">
+                <p class="text-xs font-bold text-white mb-2">ANNONSE | Utstyr og Klær</p>
+                <h4 class="text-3xl font-black color-red mb-3">VM-UTSTYR TIL -50%</h4>
+                <p class="text-base text-white opacity-90 mb-4">Finn drakter og supporterutstyr før det er for sent!</p>
+                <a href="#" class="inline-block bg-white text-blue-800 font-bold py-2 px-6 rounded-full shadow-lg transition duration-300 hover:bg-gray-200 transform hover:scale-105">
+                    Handle Nå
+                </a>
+            </div>
+        </section>
+
+        <!-- NY SEKSJON: Nyheter (OPPDATERT DESIGN) -->
+        <section id="nyheter" class="max-w-7xl mx-auto py-6 my-12" role="region" aria-label="VM Nyhetsseksjon">
+            <div class="bg-white text-gray-900 border-t-4 border-red-600 rounded-xl p-6 shadow-2xl transition duration-300 hover:shadow-lg">
+                <div class="flex items-center space-x-3 mb-6 border-b pb-4 border-gray-200">
+                    <!-- Avisikon (Inline SVG) -->
+                    <svg class="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm4-1a1 1 0 000 2h8a1 1 0 000-2H6zm0 4a1 1 0 000 2h8a1 1 0 000-2H6zm0 4a1 1 0 000 2h4a1 1 0 000-2H6z" clip-rule="evenodd" />
+                    </svg>
+                    <h4 class="text-3xl font-black text-red-600">Siste nyheter</h4> 
+                </div>
+                
+                <!-- Statiske nyhetskort (de fra marquee) -->
+                <div class="space-y-6 mb-8 border-b pb-6 border-gray-100">
+                    <!-- Nyhetskort 1: Billetter (STATISK) -->
+                    <a href="#article-detail" onclick="displayArticle('Slik sikrer du deg VM-billett!', 'En detaljert guide til kjøp av de ettertraktede billettene for VM-finaler og gruppespill. Vær rask!', 'VM-feber Redaksjonen'); return false;" class="block bg-gray-50 p-4 rounded-lg shadow-md hover:bg-red-50 transition duration-200 border-l-4 border-red-500 cursor-pointer">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-3xl" role="img" aria-label="Billett emoji">🎟️</span>
+                            <h5 class="text-lg font-bold text-gray-800">Slik sikrer du deg VM-billett!</h5>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">En detaljert guide til kjøp av de ettertraktede billettene for VM-finaler og gruppespill.</p>
+                    </a>
+
+                    <!-- Nyhetskort 2: VM-byer (STATISK) -->
+                    <a href="#article-detail" onclick="displayArticle('Dette er VM-byene for neste års turnering', 'En oversikt over alle vertsbyene i USA, Mexico og Canada, og hvilke kamper som spilles hvor.', 'VM-feber Redaksjonen'); return false;" class="block bg-gray-50 p-4 rounded-lg shadow-md hover:bg-blue-50 transition duration-200 border-l-4 border-blue-500 cursor-pointer">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-3xl" role="img" aria-label="Lokasjon emoji">📍</span>
+                            <h5 class="text-lg font-bold text-gray-800">Dette er VM-byene for neste års turnering</h5> 
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">En oversikt over alle vertsbyene i USA, Mexico og Canada, og hvilke kamper som spilles hvor.</p>
+                    </a>
+
+                    <!-- Nyhetskort 3: Trekning (STATISK) -->
+                    <a href="#article-detail" onclick="displayArticle('Her er VM-trekningen', 'Alt du trenger å vite om trekningen: lagene, seeding, og de tøffeste gruppene. Se hvem som møter hvem!', 'VM-feber Redaksjonen'); return false;" class="block bg-gray-50 p-4 rounded-lg shadow-md hover:bg-yellow-50 transition duration-200 border-l-4 border-yellow-500 cursor-pointer">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-3xl" role="img" aria-label="Pokal emoji">🏆</span>
+                            <h5 class="text-lg font-bold text-gray-800">Her er VM-trekningen</h5>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">Alt du trenger å vite om trekningen: lagene, seeding, og de tøffeste gruppene.</p>
+                    </a>
+                </div>
+
+                <!-- NYTT: Autogenerert Nyhetssamling via Gemini API -->
+                <div class="mt-8">
+                    <h5 class="text-xl font-bold mb-4 text-red-600 flex items-center space-x-2">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM6.5 9a.5.5 0 01.5-.5h6a.5.5 0 010 1H7a.5.5 0 01-.5-.5zm.5 2.5a.5.5 0 000 1h4a.5.5 0 000-1H7z"/></svg>
+                        <span>KI-genererte toppsaker</span> 
+                    </h5>
+                    
+                    <div id="ai-news-output" class="space-y-4">
+                        <p class="text-gray-500 text-center font-semibold">
+                            Klikk for å hente de siste VM-sakene fra norske kilder.
+                        </p>
+                    </div>
+
+                    <button id="fetch-news-button" onclick="fetchFootballNews()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition duration-300">
+                        Hent nyheter fra KI 🤖
+                    </button>
+                </div>
+                
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- NY SEKSJON: Artikkeldetaljer (Skjult som standard) -->
+    <section id="article-detail" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 hidden" role="article" aria-labelledby="article-title">
+        <div class="bg-white text-gray-900 border-t-4 border-blue-600 rounded-xl p-8 shadow-2xl">
+            <button onclick="hideArticleDetail()" class="text-blue-600 hover:text-red-600 font-semibold mb-4 flex items-center transition duration-200">
+                &larr; Tilbake til Nyheter
+            </button>
+            <h2 id="article-title" class="text-4xl font-black text-gray-900 mb-3 border-b pb-2 border-gray-200">Artikkel Tittel</h2>
+            <p class="text-sm text-gray-500 mb-6">Kilde: <span id="article-source" class="font-semibold"></span> | Publisert: <span id="article-date"></span></p>
+            
+            <div id="article-body" class="article-content prose max-w-none text-gray-700">
+                <!-- Dynamisk innhold her -->
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- Bunntekst (Footer) -->
+    <footer id="kontakt" class="bg-red-900 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-sm">© 2025 VM-feber. | Kontakt oss: <a href="mailto:KontaktVMfeber@gmail.com" class="underline hover:text-blue-300">KontaktVMfeber@gmail.com</a></p>
+            <p class="text-xs mt-2 opacity-75">Designet med inspirasjon fra Rødt, Hvitt og Blått.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase Imports for Interactive Poll -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, increment, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- KONSTANTER FOR GEMINI API ---
+        const API_TEXT_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
+        const API_TTS_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=";
+        const apiKey = ""; // Canvas will provide this key at runtime
+        // --- SLUTT KONSTANTER ---
+
+        // --- INKLUDERT INNHOLD FRA vm_ticket_guide.md ---
+        const vmTicketGuideMarkdown = `
+# Slik sikrer du deg VM-billett: Din 2026-guide!
+
+Fotballfeberen er her! Med VM 2026 i USA, Mexico og Canada rett rundt hjørnet, er det avgjørende å kjenne til prosessen for billettkjøp. Slik navigerer du i de offisielle salgsfasene. 
+
+## 1. Tidslinje og faser
+
+Billettsalget følger vanligvis tre hovedfaser, som annonseres via FIFAs offisielle kanaler. Husk at det er lurt å registrere seg tidlig for å maksimere sjansene dine:
+
+* **Fase 1 (Søknadsperiode):** Starter ofte 1-2 år før turneringen. Dette er en loddtrekning der man registrerer interesse for spesifikke kamper eller lagpakker. Dette er din beste sjanse til å få billetter til populære kamper.
+* **Fase 2 (Første-til-mølla):** Etter loddtrekningen åpnes et begrenset salg. Her gjelder det å være lynrask, da tilgangen er begrenset og billettene selges etter "først til mølla"-prinsippet.
+* **Fase 3 (Siste-liten-salg):** Kort tid før og under selve turneringen frigjøres et lite antall restbilletter og returbilletter.
+
+## 2. Billettpakker og typer
+
+For norske fans er det spesielt to typer billetter som er relevante:
+
+* **Team Specific Ticket Series (TST):** Den sikreste måten å følge landslaget på er å kjøpe en TST-pakke som sikrer deg billetter til alle Norges gruppespillkamper.
+* **Individual Match Tickets (IMT):** Kjøp billetter til enkeltkamper, ideelt for kamper i knockout-fasen eller for å se kamper i spesifikke vertsbyer.
+* **Venue Series:** Hvis du ønsker å oppleve alle kampene i én bestemt vertsby (f.eks. New York, Dallas eller Toronto), kan du kjøpe en pakke som dekker alle kamper på den arenaen.
+
+## 3. Viktigst av alt: Offisielle kanaler
+
+Kjøp **KUN** gjennom de offisielle salgskanalene fra FIFA. Dette beskytter deg mot svindel og sikrer at billettene dine er gyldige. Følg med på FIFAs nettside og offisielle sosiale medier for nøyaktige datoer og lenker.
+
+*Vent ikke, registrer din interesse i dag for å sikre deg en plass på tribunen og oppleve VM-festen!*
+`.trim();
+        // --- SLUTT INKLUDERT INNHOLD ---
+
+
+        // Globale Firebase variabler
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false; 
+
+        // Poll 1: Spillere
+        const playerPollId = 'players_poll';
+        let hasVotedPlayers = false; 
+        let pollPlayersData = {};
+        
+        // Poll 2: Øyeblikk
+        const momentsPollId = 'moments_poll';
+        let hasVotedMoments = false;
+        let pollMomentsData = {};
+
+        // Poll 3: Sanger
+        const songPollId = 'songs_poll';
+        let hasVotedSongs = false;
+        let pollSongsData = {};
+
+        // Sikkerhetsvariabler fra Canvas
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' && __firebase_config ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Firestore stier
+        const pollCollectionPath = `artifacts/${appId}/public/data/polls`;
+        const voterCollectionPath = `artifacts/${appId}/users`; 
+        
+        // Fargekoder for resultatsøylene
+        const colorPalette = ['bg-red-600', 'bg-blue-600', 'bg-red-400', 'bg-blue-400', 'bg-red-700', 'bg-blue-700', 'bg-gray-500'];
+
+        // Initialiseringsdata for Poll 1
+        const initialPlayers = {
+            'haaland': { name: 'Erling Haaland', votes: 6790 },
+            'bratseth': { name: 'Rune Bratseth', votes: 3704 },
+            'solskjær': { name: 'Ole Gunnar Solskjær', votes: 1851 },
+            'lund': { name: 'Tom Lund', votes: 0 },
+            'iversen': { name: 'Odd Iversen', votes: 0 },
+            'thoresen': { name: 'Hallvar Thoresen', votes: 0 },
+            'kniksen': { name: 'Roald "Kniksen" Jensen', votes: 0 }
+        };
+
+        // Initialiseringsdata for Poll 2
+        const initialMoments = {
+            'marseille': { name: 'Miraklet i Marseille (1998)', votes: 5500 }, 
+            'san_siro': { name: 'Maktdemonstrasjonen på San Siro (2025)', votes: 3000 },
+            'england_81': { name: 'Norge-England 2-1 (1981)', votes: 1500 }
+        };
+
+        // Initialiseringsdata for Poll 3
+        const initialSongs = {
+            'alt_for_norge': { name: 'Alt for Norge (Drillos)', votes: 8900 },
+            'bønda_fra_nord': { name: 'Bønda fra Nord (Racer)', votes: 4500 }, 
+            'duellen_i_la': { name: 'Duellen i LA (Vazelina)', votes: 2000 }
+        };
+
+
+        // --- Felles Hjelpefunksjoner ---
+        
+        // Simpel Custom Message (erstatter alert/confirm)
+        function showCustomMessage(message) {
+            const existing = document.getElementById('custom-message-box');
+            if (existing) existing.remove();
+
+            const messageBox = document.createElement('div');
+            messageBox.id = 'custom-message-box';
+            messageBox.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            messageBox.innerHTML = `
+                <div class="bg-red-500 text-white p-6 rounded-lg shadow-2xl text-center max-w-sm mx-4 transform transition-all duration-300 scale-100">
+                    <p class="font-bold text-xl mb-4">${message}</p>
+                    <button onclick="document.getElementById('custom-message-box').remove()" class="bg-white text-red-600 font-semibold py-2 px-4 rounded-full hover:bg-gray-100 transition duration-200">
+                        OK
+                    </button>
+                </div>
+            `;
+            document.body.appendChild(messageBox);
+        }
+        window.showCustomMessage = showCustomMessage;
+        
+        // Viser feilmelding i avstemningsboksen (Oppdatert for å ta inn container ID)
+        function showPollError(containerId, message) {
+            const loader = document.getElementById(`${containerId}-loader`);
+            if (loader) {
+                loader.classList.remove('hidden');
+                loader.innerHTML = `<p class="text-red-600 font-bold">${message}</p>`;
+            }
+            const form = document.getElementById(containerId.replace('-container', '-form'));
+            if (form) form.classList.add('hidden');
+        }
+        
+        // Viser brukerens ID i UI
+        function displayUserId(uid) {
+            const idDisplay = document.getElementById('user-id-display');
+            if (idDisplay) {
+                idDisplay.textContent = `Din unike ID: ${uid}`;
+                idDisplay.classList.remove('hidden');
+            }
+        }
+        
+        // --- GEMINI Hjelpefunksjoner (TTS Utilities) ---
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2; // 16-bit PCM
+            const blockAlign = numChannels * bytesPerSample;
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = pcm16.byteLength;
+            const fileSize = 36 + dataSize;
+
+            const buffer = new ArrayBuffer(fileSize);
+            const view = new DataView(buffer);
+            let offset = 0;
+
+            function writeString(str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+                offset += str.length;
+            }
+
+            // RIFF chunk
+            writeString('RIFF');
+            view.setUint32(offset, fileSize - 8, true); offset += 4;
+            writeString('WAVE');
+
+            // FMT chunk
+            writeString('fmt ');
+            view.setUint32(offset, 16, true); offset += 4; // Sub-chunk size
+            view.setUint16(offset, 1, true); offset += 2; // Audio format (1 = PCM)
+            view.setUint16(offset, numChannels, true); offset += 2;
+            view.setUint32(offset, sampleRate, true); offset += 4;
+            view.setUint32(offset, byteRate, true); offset += 4;
+            view.setUint16(offset, blockAlign, true); offset += 2;
+            view.setUint16(offset, bytesPerSample * 8, true); offset += 2; // Bits per sample
+
+            // DATA chunk
+            writeString('data');
+            view.setUint32(offset, dataSize, true); offset += 4;
+
+            // Write PCM data
+            const pcmBytes = new Uint8Array(pcm16.buffer);
+            for (let i = 0; i < pcmBytes.length; i++) {
+                view.setUint8(offset + i, pcmBytes[i]);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+        
+        // Funksjon for å håndtere API-kall med eksponentiell backoff
+        async function retryFetch(url, options, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    console.warn(`Fetch attempt ${i + 1} failed: ${error.message}. Retrying...`);
+                    if (i < maxRetries - 1) {
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        throw new Error(`Alle ${maxRetries} forsøk feilet. Sjekk API-nøkkel eller nettverkstilkobling.`);
+                    }
+                }
+            }
+        }
+        
+        // --- Generell Poll Logikk ---
+
+        async function checkVoteStatus(pollId, uid) {
+            const voterDocRef = doc(db, `${voterCollectionPath}/${uid}/${pollId}/${pollId}`);
+            try {
+                const voterDoc = await getDoc(voterDocRef);
+                return voterDoc.exists();
+            } catch (error) {
+                console.error(`Feil ved sjekk av stemmestatus (${pollId}):`, error.message);
+                return false;
+            }
+        }
+
+        async function handleVoteSubmission(event, pollId, pollData, hasVotedRef, voteButtonId, radioName, colorClass, successMessage) {
+            event.preventDefault();
+            
+            if (!userId) { showCustomMessage("Brukeren er ikke autentisert. Kan ikke stemme."); return; }
+            if (hasVotedRef.value) { showCustomMessage("Du har allerede stemt i denne avstemningen."); return; }
+
+            const selectedOption = document.querySelector(`input[name="${radioName}"]:checked`);
+            if (!selectedOption) { showCustomMessage("Vennligst velg et alternativ før du stemmer."); return; }
+
+            const voteKey = selectedOption.value;
+            const voteButton = document.getElementById(voteButtonId);
+            const originalText = voteButton.textContent;
+            voteButton.disabled = true;
+            voteButton.textContent = "Sender inn...";
+
+            const batch = writeBatch(db);
+            const pollDocRef = doc(db, pollCollectionPath, pollId);
+            // Øk antall stemmer for det valgte alternativet
+            batch.update(pollDocRef, { [`${voteKey}.votes`]: increment(1) });
+
+            // Marker brukeren som stemt for denne avstemningen
+            const voterDocRef = doc(db, `${voterCollectionPath}/${userId}/${pollId}/${pollId}`);
+            batch.set(voterDocRef, { voted: true, timestamp: new Date(), choice: voteKey });
+
+            try {
+                await batch.commit();
+                hasVotedRef.value = true;
+                voteButton.textContent = "Stemme registrert!";
+                showCustomMessage(successMessage.replace('{optionName}', pollData[voteKey].name));
+            } catch (error) {
+                console.error(`Feil ved sending av stemme (${pollId}):`, error.message);
+                showCustomMessage("Stemme feilet. Sjekk konsollen for detaljer.");
+                voteButton.textContent = originalText;
+                voteButton.disabled = false;
+                hasVotedRef.value = false; 
+            }
+        }
+
+        // Hjelpefunksjon for å sette opp lyttere for alle polls
+        async function setupPollListener(pollId, initialData, renderFunction, hasVotedRef, containerId, hasAnalysis = false) {
+            if (!db || !isAuthReady) return;
+
+            const pollDocRef = doc(db, pollCollectionPath, pollId);
+            
+            try {
+                const pollDoc = await getDoc(pollDocRef);
+                if (!pollDoc.exists()) {
+                    await setDoc(pollDocRef, initialData);
+                }
+            } catch (error) {
+                showPollError(containerId, `Feil ved oppsett av ${pollId}-avstemning.`);
+                return;
+            }
+            
+            onSnapshot(pollDocRef, (doc) => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    renderFunction(data, hasVotedRef.value, hasAnalysis);
+                } else {
+                    showPollError(containerId, `${pollId}-avstemningsdata ble ikke funnet.`);
+                }
+            }, (error) => {
+                showPollError(containerId, `Klarte ikke å koble til sanntidsdata for ${pollId}.`);
+            });
+        }
+
+        function createRenderer(pollId, radioName, colorPalette, pollDataRef, totalVotesId) {
+            return (data, hasVoted, hasAnalysis) => {
+                pollDataRef.value = data;
+                const pollOptionsDiv = document.getElementById(`${pollId}-options`);
+                const pollResultsDiv = document.getElementById(`${pollId}-results`);
+                const pollForm = document.getElementById(`${pollId}-form`);
+                const totalVotesElement = document.getElementById(totalVotesId);
+                const loader = document.getElementById(`${pollId}-container-loader`);
+                const analyzeButton = document.getElementById('analyze-song-button');
+                
+                if (loader) loader.classList.add('hidden');
+
+                const allOptions = Object.entries(data);
+                const totalVotes = allOptions.reduce((sum, [, option]) => sum + option.votes, 0);
+                
+                totalVotesElement.textContent = `Totalt ${totalVotes.toLocaleString('no-NO')} stemmer`;
+
+                const sortedOptions = allOptions
+                    .sort(([, a], [, b]) => b.votes - a.votes);
+
+                if (!hasVoted) {
+                    // Viser skjema
+                    pollResultsDiv.classList.add('hidden');
+                    pollResultsDiv.classList.remove('show-results');
+                    pollForm.classList.remove('hidden'); 
+                    if (hasAnalysis && analyzeButton) analyzeButton.disabled = true;
+
+                    pollOptionsDiv.innerHTML = sortedOptions.map(([key, option]) => `
+                        <div class="flex items-center">
+                            <input type="radio" id="${key}_${pollId}" name="${radioName}" value="${key}" class="poll-option-input hidden">
+                            <label for="${key}_${pollId}" class="poll-option-label w-full p-3 rounded-lg bg-gray-50 border border-gray-200 shadow-sm flex items-center space-x-3">
+                                <span class="custom-radio">
+                                    <span class="custom-radio-inner"></span>
+                                </span>
+                                <span class="font-semibold text-sm">${option.name}</span>
+                            </label>
+                        </div>
+                    `).join('');
+                } else {
+                    // Viser resultater
+                    pollForm.classList.add('hidden');
+                    if (hasAnalysis && analyzeButton) analyzeButton.disabled = false;
+                    
+                    const resultsHTML = sortedOptions.map(([key, option], index) => {
+                        const percentage = totalVotes === 0 ? 0 : ((option.votes / totalVotes) * 100);
+                        const percentageFormatted = percentage.toFixed(1);
+                        const barColor = colorPalette[index % colorPalette.length];
+                        
+                        // Legg til TTS-knapp kun for Songs Poll
+                        const ttsButton = hasAnalysis ? `
+                            <button class="tts-button" onclick="speakSongTitle('${option.name.replace(/'/g, "\\'")}')" aria-label="Spill av sangtittel">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5.586l-2.707 2.707A1 1 0 017 17.5V15H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zM7 8H5v2h2V8zm6 0h-2v2h2V8z" clip-rule="evenodd"></path></svg>
+                            </button>
+                        ` : '';
+
+                        return `
+                            <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 shadow-sm">
+                                <p class="text-sm font-semibold flex justify-between mb-1 items-center">
+                                    <span class="flex items-center">
+                                        ${option.name}
+                                        ${ttsButton}
+                                    </span>
+                                    <span class="${barColor.replace('bg-', 'text-')}">${percentageFormatted}%</span>
+                                </p>
+                                <div class="progress-bar-container" aria-hidden="true">
+                                    <div role="progressbar" aria-valuenow="${percentageFormatted}" aria-valuemin="0" aria-valuemax="100" class="${barColor} h-full transition-all duration-500" style="width: ${percentageFormatted}%;" title="${percentageFormatted}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    pollResultsDiv.innerHTML = resultsHTML;
+                    pollResultsDiv.classList.remove('hidden');
+                    setTimeout(() => {
+                        pollResultsDiv.classList.add('show-results');
+                    }, 50); 
+                }
+            };
+        }
+
+
+        // Lag referanseobjekter for hasVoted for å tillate pass-by-reference
+        const hasVotedPlayersRef = { value: hasVotedPlayers };
+        const hasVotedMomentsRef = { value: hasVotedMoments };
+        const hasVotedSongsRef = { value: hasVotedSongs };
+
+
+        // --- GEMINI LLM Funksjoner (Analyse) ---
+
+        async function fetchSongAnalysis(songTitle) {
+            const outputDiv = document.getElementById('song-analysis-output');
+            const analyzeButton = document.getElementById('analyze-song-button');
+            analyzeButton.disabled = true;
+            const originalText = analyzeButton.textContent;
+            analyzeButton.textContent = "Genererer KI-analyse...";
+            outputDiv.innerHTML = '<p class="text-center font-semibold text-blue-600">Laster... dette kan ta noen sekunder!</p>';
+
+            const systemPrompt = "Du er en entusiastisk norsk sportsjournalist og musikkekspert. Din oppgave er å skrive en kort, fengslende, og rosende oppsummering på norsk (maks 80 ord) om hvorfor den oppgitte sangen er en perfekt nasjonalsang eller fotballsang, basert på historisk og kulturell kontekst. Svaret må være én kort paragraf og skrevet i en inspirerende tone. Bruk moderne norsk.";
+            const userQuery = `Skriv en entusiastisk analyse av sangen: ${songTitle}.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                const response = await retryFetch(API_TEXT_URL + apiKey, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Kunne ikke generere analyse. Prøv igjen senere.";
+                
+                outputDiv.innerHTML = `<p class="italic">${text}</p>`;
+
+            } catch (error) {
+                console.error("Feil ved henting av KI-analyse:", error);
+                outputDiv.innerHTML = `<p class="text-center font-semibold text-red-600">Feil: Klarte ikke å hente KI-analyse. Sjekk konsollen for detaljer.</p>`;
+            } finally {
+                analyzeButton.textContent = "Få KIs dom ✨"; 
+                analyzeButton.disabled = false;
+            }
+        }
+
+        function handleAnalyzeClick() {
+            if (!pollSongsData || Object.keys(pollSongsData).length === 0) {
+                showCustomMessage("Avstemningsdata er ikke lastet ennå. Vent et øyeblikk.");
+                return;
+            }
+
+            // Finn vinnerlåten (den med flest stemmer)
+            const allOptions = Object.entries(pollSongsData);
+            if (allOptions.length === 0) {
+                 showCustomMessage("Ingen sanger å analysere. Avstemningen er tom.");
+                 return;
+            }
+            const winningSong = allOptions.sort(([, a], [, b]) => b.votes - a.votes)[0];
+            
+            fetchSongAnalysis(winningSong[1].name);
+        }
+        window.handleAnalyzeClick = handleAnalyzeClick;
+        
+        // --- KI-Funksjon: Hente fotballnyheter (Gemini Structured Output) ---
+
+        async function fetchFootballNews() {
+            const outputDiv = document.getElementById('ai-news-output');
+            const fetchButton = document.getElementById('fetch-news-button');
+            
+            fetchButton.disabled = true;
+            fetchButton.textContent = "Henter nyheter...";
+            outputDiv.innerHTML = `
+                <div class="text-center text-blue-600 font-semibold flex items-center justify-center space-x-2">
+                    <svg class="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Laster de siste sakene...</span>
+                </div>
+            `;
+
+            const systemPrompt = `Du er en KI-fotballjournalist for "VM-feber". Din oppgave er å presentere en fersk, strukturert samling av de 3 mest relevante nyhetssakene om fotball-VM, med fokus på norske spillere eller Norges deltakelse/kvalifisering (hvis relevant, hvis ikke, generelle VM-saker).
+
+            Gi svaret KUN som en JSON-array. Ikke inkluder introduksjonstekst, forklaringer eller formatering utenfor JSON-strukturen.
+            
+            JSON-skjema:
+            [
+              {
+                "ikon": "Emoji relevant for saken (f.eks. ⚽, 📝, 📅)",
+                "tittel": "Kort, fengslende tittel (maks 10 ord)",
+                "sammendrag": "Kortfattet, objektivt sammendrag av nyheten basert på søkeresultater (maks 25 ord)",
+                "kilde": "Kort kildenavn (f.eks. VG, NRK, FIFA)"
+              },
+              ... (2 til elementer)
+            ]`;
+
+            // Søkefraser på norsk og engelsk for bedre grounding
+            const userQuery = "Siste norske nyheter om fotball VM 2026. Nyheter om Haaland og Norge i VM kvalifisering.";
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "ikon": { "type": "STRING" },
+                                "tittel": { "type": "STRING" },
+                                "sammendrag": { "type": "STRING" },
+                                "kilde": { "type": "STRING" }
+                            },
+                            required: ["ikon", "tittel", "sammendrag", "kilde"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await retryFetch(API_TEXT_URL + apiKey, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (!jsonText) {
+                    throw new Error("KI returnerte ingen gyldig JSON-tekst.");
+                }
+
+                const newsItems = JSON.parse(jsonText);
+                
+                let newsHTML = newsItems.map((item, index) => {
+                    // Escape single quotes for use in onclick
+                    const escapedTitle = item.tittel.replace(/'/g, "\\'");
+                    const escapedSummary = item.sammendrag.replace(/'/g, "\\'");
+                    const escapedKilde = item.kilde ? item.kilde.replace(/'/g, "\\'") : 'KI-analyse';
+                    
+                    return `
+                        <a href="#article-detail" onclick="displayArticle('${escapedTitle}', '${escapedSummary}', '${escapedKilde}'); return false;" class="ai-news-card block space-y-2 py-4 cursor-pointer hover:bg-gray-50 transition duration-150 rounded-lg p-2 -mx-2 ${index > 0 ? 'mt-4' : ''}">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-3xl flex-shrink-0">${item.ikon || '📰'}</span>
+                                <h5 class="text-lg font-bold text-gray-800">${item.tittel}</h5>
+                            </div>
+                            <p class="text-sm text-gray-700">${item.sammendrag}</p>
+                            <p class="text-xs text-gray-400 font-medium pt-1">Kilde: ${item.kilde || 'KI-analyse'}</p>
+                        </a>
+                    `;
+                }).join('');
+
+                if (newsItems.length > 0) {
+                    outputDiv.innerHTML = `<div class="bg-gray-100 p-4 rounded-lg shadow-inner">${newsHTML}</div>`;
+                }
+
+            } catch (error) {
+                console.error("Feil ved henting av AI-nyheter:", error);
+                outputDiv.innerHTML = `
+                    <p class="text-center text-red-600 font-bold">
+                        Feil ved lasting av KI-nyheter. Vennligst prøv igjen. (${error.message})
+                    </p>
+                `;
+            } finally {
+                fetchButton.textContent = "Hent nyheter fra KI 🤖";
+                fetchButton.disabled = false;
+            }
+        }
+        window.fetchFootballNews = fetchFootballNews;
+
+
+        // --- GEMINI TTS Funksjoner (Tekst til Tale) ---
+
+        async function speakSongTitle(title) {
+            const audioEl = document.getElementById('tts-audio');
+            
+            // Hvis det spilles av, stopp og start på nytt
+            if (audioEl.src) {
+                audioEl.pause();
+                audioEl.currentTime = 0;
+            }
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Si med en klar, entusiastisk tone: ${title}` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        multiSpeakerVoiceConfig: { // Bruker multi-speaker config for å definere stemmen i payload
+                            speakerVoiceConfigs: [
+                                { speaker: "default", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+                            ]
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                // Legg til apiKey i URL-en
+                const urlWithKey = API_TTS_URL + apiKey;
+
+                const response = await retryFetch(urlWithKey, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    // API returns audio/L16;rate=24000
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000; 
+                    
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    audioEl.src = audioUrl;
+                    audioEl.play().catch(e => console.error("Avspilling feilet:", e));
+                } else {
+                     showCustomMessage("Klarte ikke å generere tale. Ingen lyddata mottatt.");
+                }
+
+            } catch (error) {
+                console.error("Feil ved TTS-anrop:", error);
+                showCustomMessage("Tale-funksjonen feilet. Sjekk konsollen for detaljer.");
+            }
+        }
+        window.speakSongTitle = speakSongTitle;
+
+        // --- Hjelpefunksjon for å konvertere enkel Markdown til HTML ---
+        function markdownToHtml(markdown) {
+            let html = markdown;
+            
+            // Konverter overskrifter (erstatter # med h2, ## med h3)
+            html = html.replace(/^## (.*$)/gim, '<h3 class="text-xl font-black mt-6 mb-3 text-gray-900">$1</h3>');
+            html = html.replace(/^# (.*$)/gim, '<h2 class="text-3xl font-black mt-8 mb-4 text-gray-900">$1</h2>');
+            
+            // Konverter kulepunkter til <ul>/<li>
+            // Først, finn alle kulepunkter og konverter dem til <li>
+            html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
+            // Deretter, legg til <ul> rundt alle <li>-blokker
+            html = html.replace(/(<\/h[23]>)?\s*(<li>.*<\/li>)/gs, '$1<ul class="list-disc list-inside space-y-2 mb-4 text-gray-700">$2</ul>');
+            
+            // Konverter fet tekst
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Konverter kursiv tekst
+            html = html.replace(/\*(.*?)\*/g, '<em class="italic">$1</em>');
+
+            // Konverterer gjenværende linjer til <p>-tagger (unntatt de som allerede er en HTML-tag)
+            html = html.split('\n').map(line => {
+                if (line.trim() && !line.trim().startsWith('<')) {
+                    // Legg til margin og standardtekstfarge
+                    return `<p class="mb-4 text-gray-700">${line.trim()}</p>`;
+                }
+                return line;
+            }).join('\n');
+            
+            // Fjern potensielle doble <ul> tagger etter konvertering (enkel opprydding)
+            html = html.replace(/<\/ul>\s*<ul class="list-disc list-inside space-y-2 mb-4 text-gray-700">/g, '');
+
+
+            return html.trim();
+        }
+
+        // Funksjon for å vise artikkeldetaljer
+        function displayArticle(title, summary, source) {
+            const detailSection = document.getElementById('article-detail');
+            const articleTitle = document.getElementById('article-title');
+            const articleSource = document.getElementById('article-source');
+            const articleDate = document.getElementById('article-date');
+            const articleBody = document.getElementById('article-body');
+
+            let contentHTML;
+            let finalTitle = title;
+
+            if (title === 'Slik sikrer du deg VM-billett!' || finalTitle.includes('VM-billett')) {
+                // Bruk det fullstendige innholdet fra Markdown-filen
+                contentHTML = markdownToHtml(vmTicketGuideMarkdown);
+                finalTitle = "Slik sikrer du deg VM-billett: Din 2026-guide!";
+            } else {
+                // Bruk standard mock-tekst for andre artikler
+                contentHTML = `
+                    <p class="mb-4 text-lg font-medium">${summary}</p>
+                    <p>I en nylig utvikling som har tent VM-feberen, er det bekreftet at forberedelsene til turneringen går etter planen. Fra den offisielle komiteen meldes det om full mobilisering i alle vertsbyene, med fokus på infrastruktur og fan-opplevelser. Dette viser hvor viktig fotball og VM-stemningen er for nasjonen.</p>
+                    <p>Våre kilder indikerer at billettsalget for de norske supporterne har skutt i været etter de siste kvalifiseringskampene. Dette lover godt for stemningen når Norges landslag endelig skal kjempe om ære og berømmelse på verdensscenen. Forvent et hav av rødt, hvitt og blått på tribunene!</p>
+                    <p>Artikkelen du leste ble hentet fra ${source}, et velkjent navn i sportsjournalistikk. Hold deg oppdatert for mer informasjon, inkludert lagnyheter og analyser av motstanderne, ved å sjekke nyhetsseksjonen jevnlig!</p>
+                `;
+            }
+
+            articleTitle.textContent = finalTitle;
+            articleSource.textContent = source;
+            articleDate.textContent = new Date().toLocaleDateString('no-NO', { day: '2-digit', month: 'long', year: 'numeric' });
+            articleBody.innerHTML = contentHTML;
+
+            // Skjul Hovedinnhold for bedre fokus
+            document.querySelector('main').classList.add('hidden');
+            document.getElementById('news-ticker').classList.add('hidden');
+
+            detailSection.classList.remove('hidden');
+            
+            // Smooth scroll til artikkelen
+            detailSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        window.displayArticle = displayArticle;
+
+        // Funksjon for å skjule artikkeldetaljer
+        function hideArticleDetail() {
+            const detailSection = document.getElementById('article-detail');
+            detailSection.classList.add('hidden');
+            
+            // Vis Hovedinnhold igjen
+            document.querySelector('main').classList.remove('hidden');
+            document.getElementById('news-ticker').classList.remove('hidden');
+
+            // Scroll tilbake til nyhetsseksjonen for bedre UX
+            document.getElementById('nyheter').scrollIntoView({ behavior: 'smooth' });
+        }
+        window.hideArticleDetail = hideArticleDetail;
+
+        // --- Video Modal Logic ---
+        
+        // **OPPDATERT URL** - Bruker en embeddable YouTube-placeholder URL
+        // (Standard YouTube ID for å demonstrere funksjonalitet)
+        const videoUrl = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1'; 
+
+        function openVideoModal() {
+            const modal = document.getElementById('video-modal');
+            const iframe = document.getElementById('video-iframe');
+            
+            // Setter video-URLen og åpner modalen
+            iframe.src = videoUrl;
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden'; // Forhindrer scrolling i bakgrunnen
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('video-modal');
+            const iframe = document.getElementById('video-iframe');
+            
+            // Stopper videoen ved å fjerne kilden og lukker modalen
+            iframe.src = '';
+            modal.classList.remove('open');
+            document.body.style.overflow = ''; // Tillater scrolling igjen
+        }
+        window.closeVideoModal = closeVideoModal; // Eksponerer for onclick i HTML-en
+        
+        // --- Initiering og Felles Logikk ---
+
+        // Denne funksjonen legger til klikk-lyttere til marquee-spans
+        function setupMarqueeClickHandlers() {
+            const marqueeSpans = document.querySelectorAll('#marquee-content span');
+            
+            marqueeSpans.forEach(span => {
+                // Sikkerhets sjekk for å unngå duplikate lyttere (selv om DOMContentLoaded kjører én gang)
+                if (span.hasAttribute('data-initialized')) return;
+                
+                span.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    
+                    const title = this.getAttribute('data-title');
+                    const summary = this.getAttribute('data-summary');
+                    const source = this.getAttribute('data-source');
+                    
+                    displayArticle(title, summary, source);
+                });
+
+                span.setAttribute('data-initialized', 'true');
+            });
+        }
+
+        async function initializeFirebase() {
+            if (!firebaseConfig || Object.keys(firebaseConfig).length === 0) {
+                showPollError('player-poll-container', "Firebase er ikke konfigurert.");
+                showPollError('moments-poll-container', "Firebase er ikke konfigurert.");
+                showPollError('songs-poll-container', "Firebase er ikke konfigurert.");
+                return;
+            }
+            
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            
+            let user;
+
+            // Autentisering
+            if (initialAuthToken) {
+                try {
+                    const result = await signInWithCustomToken(auth, initialAuthToken);
+                    user = result.user;
+                } catch(error) {
+                    const result = await signInAnonymously(auth);
+                    user = result.user;
+                }
+            } else {
+                const result = await signInAnonymously(auth);
+                user = result.user;
+            }
+            
+            // Etter autentisering
+            if (user) {
+                userId = user.uid;
+                isAuthReady = true;
+                displayUserId(userId);
+                
+                // 1. Sjekk stemmestatus for alle polls (Oppdaterer referanseobjektene)
+                hasVotedPlayersRef.value = await checkVoteStatus(playerPollId, userId);
+                hasVotedMomentsRef.value = await checkVoteStatus(momentsPollId, userId);
+                hasVotedSongsRef.value = await checkVoteStatus(songPollId, userId);
+                
+                // Definer farger for hver poll
+                const playerColors = ['bg-red-600', 'bg-blue-600', 'bg-red-400', 'bg-blue-400', 'bg-red-700', 'bg-blue-700', 'bg-gray-500'];
+                const momentColors = ['bg-blue-600', 'bg-red-400', 'bg-gray-500'];
+                const songColors = ['bg-yellow-500', 'bg-yellow-600', 'bg-yellow-400'];
+
+                // 2. Sett opp lyttere for alle polls (bruker de generiske funksjonene)
+                setupPollListener(
+                    playerPollId, 
+                    initialPlayers, 
+                    createRenderer('player-poll', 'player', playerColors, { value: pollPlayersData }, 'player-total-votes'),
+                    hasVotedPlayersRef,
+                    'player-poll-container'
+                ); 
+                setupPollListener(
+                    momentsPollId, 
+                    initialMoments, 
+                    createRenderer('moments-poll', 'moment', momentColors, { value: pollMomentsData }, 'moments-total-votes'),
+                    hasVotedMomentsRef,
+                    'moments-poll-container'
+                ); 
+                setupPollListener(
+                    songPollId, 
+                    initialSongs, 
+                    createRenderer('songs-poll', 'song', songColors, { value: pollSongsData }, 'songs-total-votes', true),
+                    hasVotedSongsRef,
+                    'songs-poll-container'
+                );
+            } else {
+                showPollError('player-poll-container', "Klarte ikke å autentisere. Kan ikke laste avstemningen.");
+                showPollError('moments-poll-container', "Klarte ikke å autentisere. Kan ikke laste avstemningen.");
+                showPollError('songs-poll-container', "Klarte ikke å autentisere. Kan ikke laste avstemningen.");
+            }
+            
+            // Sett opp lyttere for skjemaene
+            const playerPollForm = document.getElementById('player-poll-form');
+            if (playerPollForm) {
+                playerPollForm.addEventListener('submit', (e) => handleVoteSubmission(
+                    e, 
+                    playerPollId, 
+                    pollPlayersData, 
+                    hasVotedPlayersRef, 
+                    'player-vote-button', 
+                    'player',
+                    playerColors,
+                    "Takk for din stemme på {optionName}!"
+                ));
+                document.getElementById('player-poll-options').addEventListener('change', () => {
+                    const voteButton = document.getElementById('player-vote-button');
+                    if (voteButton) voteButton.disabled = false;
+                });
+            }
+            
+            const momentsPollForm = document.getElementById('moments-poll-form');
+            if (momentsPollForm) {
+                momentsPollForm.addEventListener('submit', (e) => handleVoteSubmission(
+                    e, 
+                    momentsPollId, 
+                    pollMomentsData, 
+                    hasVotedMomentsRef, 
+                    'moments-vote-button', 
+                    'moment',
+                    momentColors,
+                    "Takk for din stemme på {optionName}!"
+                ));
+                document.getElementById('moments-poll-options').addEventListener('change', () => {
+                    const voteButton = document.getElementById('moments-vote-button');
+                    if (voteButton) voteButton.disabled = false;
+                });
+            }
+
+            const songsPollForm = document.getElementById('songs-poll-form'); 
+            if (songsPollForm) {
+                songsPollForm.addEventListener('submit', (e) => handleVoteSubmission(
+                    e, 
+                    songPollId, 
+                    pollSongsData, 
+                    hasVotedSongsRef, 
+                    'songs-vote-button', 
+                    'song',
+                    songColors,
+                    "Takk for din stemme på {optionName}!"
+                ));
+                document.getElementById('songs-poll-options').addEventListener('change', () => {
+                    const voteButton = document.getElementById('songs-vote-button');
+                    if (voteButton) voteButton.disabled = false;
+                });
+            }
+        }
+
+        // --- Nedtelling Logikk ---
+
+        // Håndterer nedtelling til VM (11. juni 2026)
+        function setupCountdown() {
+            // Sett VM-startdatoen (11. juni 2026, 01:00:00 Oslo-tid, som er UTC+2 pga DST i juni)
+            const targetDate = new Date('2026-06-11T01:00:00+02:00').getTime(); 
+            const timerElement = document.getElementById('countdown-timer');
+
+            if (!timerElement) return;
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                // Tidskalkulasjoner
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                // Lønneblad-emoji (Canada)
+                const mapleLeaf = `<span class="block text-7xl mx-1 transition duration-300 transform hover:scale-115 hover:rotate-5" style="line-height: 1; transform: translateY(-10px);" role="img" aria-label="Lønneblad emoji">&#x1F341;</span>`;
+
+                if (distance < 0) {
+                    // Hvis nedtellingen er ferdig
+                    clearInterval(countdownInterval);
+                    timerElement.innerHTML = "VM ER I GANG!";
+                    timerElement.classList.replace('text-white', 'text-green-400');
+                } else {
+                    // Hjelpefunksjon for å formatere segmentene
+                    const formatSegment = (value, label, marginClass = 'ml-3 sm:ml-6') => `
+                        <div class="segment ${marginClass}">
+                            <div class="digit-box">${value.toString().padStart(2, '0').slice(-2)}</div>
+                            <span class="label">${label}</span>
+                        </div>
+                    `;
+
+                    // DAGER må håndteres spesielt for å ikke padde med 0, og for å få riktig margin
+                    const daysSegment = `
+                        <div class="segment">
+                            <div class="digit-box">${days}</div>
+                            <span class="label">DAGER</span>
+                        </div>
+                    `;
+
+                    timerElement.innerHTML = 
+                        daysSegment +
+                        formatSegment(hours, "TIMER", 'ml-3 sm:ml-6') +
+                        mapleLeaf +
+                        formatSegment(minutes, "MINUTTER", 'ml-1') +
+                        formatSegment(seconds, "SEKUNDER", 'ml-3 sm:ml-6');
+                }
+            }
+
+            // Oppdater klokken umiddelbart og deretter hvert sekund
+            updateCountdown();
+            const countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        // Kjør initiering og nedtelling når DOM er lastet.
+        document.addEventListener('DOMContentLoaded', () => {
+            setupCountdown();
+            initializeFirebase();
+            setupMarqueeClickHandlers(); // NYTT: Setter opp klikk-lyttere for marquee
+        });
+        
+        // --- Navigasjon Logikk (Beholdt) ---
+
+        // Håndterer mobilmeny-toggle
+        function mobileMenuToggle() {
+            const menu = document.getElementById('mobile-menu');
+            const menuButton = document.getElementById('menu-button');
+            const iconOpen = document.getElementById('menu-icon-open');
+            const iconClose = document.getElementById('menu-icon-close');
+
+            const isOpen = menu.classList.contains('open');
+
+            if (isOpen) {
+                // Lukk menyen
+                menu.classList.remove('open');
+                menuButton.setAttribute('aria-expanded', 'false');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden'); 
+            } else {
+                // Åpne menyen
+                menu.classList.add('open');
+                menuButton.setAttribute('aria-expanded', 'true');
+                iconOpen.classList.add('hidden'); 
+                iconClose.classList.remove('hidden');
+            }
+        }
+        window.mobileMenuToggle = mobileMenuToggle;
+
+        // Funksjon for å lukke menyen etter at en lenke er trykket (kun for mobil)
+        function closeMenuOnNav() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('open')) {
+                // Kall toggle-funksjonen for å lukke
+                mobileMenuToggle(); 
+            }
+        }
+        window.closeMenuOnNav = closeMenuOnNav;
+
+        // Funksjon for å generere fyrverkeri-effekten
+        function triggerFirework(buttonRect) {
+            const fireworkContainer = document.getElementById('firework-overlay');
+            const colors = ['#FF4136', '#0074D9', '#FFDC00', '#2ECC40', '#FFFFFF'];
+            
+            // Beregn midtpunktet av knappen for å skyte fyrverkeriet fra
+            const centerX = buttonRect.left + buttonRect.width / 2;
+            const centerY = buttonRect.top + buttonRect.height / 2;
+            
+            // Generer 10-20 partikler
+            const particleCount = 10 + Math.floor(Math.random() * 10);
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework-particle';
+                
+                // Tilfeldig farge
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Tilfeldig spredning og varighet
+                const angle = Math.random() * 360;
+                const distance = Math.random() * 100 + 50; 
+                const duration = 500; // milliseconds
+                
+                // Posisjonspartikkelen ved sentrum av knappen
+                particle.style.left = `${centerX}px`;
+                particle.style.top = `${centerY}px`;
+                
+                // Flytt animasjonen via transform for bedre ytelse
+                const targetX = centerX + distance * Math.cos(angle * Math.PI / 180);
+                const targetY = centerY + distance * Math.sin(angle * Math.PI / 180);
+
+                particle.style.transform = 'translate(-50%, -50%)'; // Sentrer elementet
+                particle.style.opacity = '1';
+                
+                // Bruk setTimeout for å simulere bevegelsen (flytt firework-burst animasjonen til JS for å styre start/slutt)
+                particle.style.transition = `transform ${duration}ms ease-out, opacity ${duration}ms ease-in`;
+                
+                // Sett målposisjonen etter en kort forsinkelse for å aktivere overgangen
+                setTimeout(() => {
+                    particle.style.transform = `translate(-50%, -50%) translate(${targetX - centerX}px, ${targetY - centerY}px)`;
+                    particle.style.opacity = '0';
+                }, 10); 
+
+                // Fjern partikkelen etter at animasjonen er fullført
+                setTimeout(() => {
+                    particle.remove();
+                }, duration);
+            }
+        }
+
+
+        // Håndterer klikk på hovedknappen (La festen begynne!)
+        function handleButtonClick(event) {
+            event.preventDefault(); // Forhindrer umiddelbar navigasjon
+
+            const button = event.currentTarget;
+            const buttonRect = button.getBoundingClientRect();
+
+            // KALL TIL FYRVERKERI-FUNKSJONEN
+            triggerFirework(buttonRect);
+            
+            // 1. Visuell tilbakemelding (Bytter farge, endrer tekst)
+            const originalText = button.textContent;
+            button.textContent = "Starter festen...";
+            
+            // Lagre opprinnelige klasser for å unngå duplikat fargebytte
+            const originalClasses = ['bg-red-600', 'hover:bg-red-700'];
+            const newClasses = ['bg-blue-600', 'hover:bg-blue-700'];
+
+            button.classList.remove(...originalClasses);
+            button.classList.add(...newClasses);
+            
+            button.classList.add('scale-110');
+            button.classList.remove('hover:scale-105');
+
+            // 2. Vis videoen etter en kort forsinkelse
+            setTimeout(() => {
+                openVideoModal();
+                
+                // Tilbakestill utseendet
+                button.textContent = originalText;
+                button.classList.remove(...newClasses);
+                button.classList.add(...originalClasses);
+                button.classList.remove('scale-110');
+                button.classList.add('hover:scale-105');
+            }, 500); 
+        }
+        window.handleButtonClick = handleButtonClick;
+    </script>
+</body>
+</html>
